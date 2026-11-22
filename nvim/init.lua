@@ -361,10 +361,12 @@ vim.keymap.set({'n', 't'}, '<c-w>', function()
   if #vim.api.nvim_tabpage_list_wins(0) == 1 then
     return
   end
+
   if vim.wo.diff then
     vim.cmd.wincmd('h')
     vim.cmd.wincmd('h')
   end
+
   vim.cmd.wincmd('q')
   vim.wo.relativenumber = true
 end)
@@ -758,6 +760,9 @@ for _, key in ipairs(vim.split("1234567890qwertyuiopasdfghjklzxcvbnm", "")) do
     end)
   end)
 end
+
+vim.keymap.set('n', ';j', '\'j')
+vim.keymap.set('n', 'mj', 'mj')
 
 map(
   vim.split("1234567890", ""),
@@ -1176,7 +1181,7 @@ u.ft({ "markdown" }, function(buffer)
   vim.keymap.set("x", "*", "c*<C-r>\"*<Esc>gvlolo", { noremap = true, silent = true, buffer = buffer })
   vim.keymap.set('i', ';t', "- [ ] ", { buffer = buffer })
   vim.keymap.set('i', ';d', function()
-    return os.date("[%d-%m-%Y]")
+    return os.date("[%Y-%m-%d]")
   end, { buffer = buffer, expr = true })
   vim.keymap.set('i', ';l', "[](<c-r>+)<esc>^a", { buffer = buffer })
   vim.keymap.set('i', ';h1', "# ", { buffer = buffer })

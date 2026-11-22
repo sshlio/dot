@@ -19,7 +19,7 @@ function _G.tabline()
   return " "
     .. colorful(" neovim ", "Title")
     .. " "
-    .. vim.fn.getcwd():gsub("/Users/billy/p/", "")
+    .. vim.fn.fnamemodify(vim.fn.getcwd(), ":t")
 end
 
 local mode_map = {
