@@ -18,6 +18,7 @@ alias "gt" = get -o
 
 $env.config.table.mode = "light"
 $env.DOCKER_BUILDKIT_PROGRESS = "plain"
+# $env.OP_BIOMETRIC_UNLOCK_ENABLED = "true"
 
 def in [path, what: closure] {
   do { cd $path; do $what }

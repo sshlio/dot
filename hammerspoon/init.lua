@@ -171,6 +171,33 @@ local function middleMouseEvent(eventType, event)
       :setProperty(eventtap.event.properties.mouseEventButtonNumber, 2)
 end
 
+-- Retain the watcher after init.lua returns so garbage collection cannot stop it.
+G.cmdClickWatcher = eventtap.new({
+  eventTypes.leftMouseDown,
+  eventTypes.leftMouseDragged,
+  eventTypes.leftMouseUp,
+}, function(event)
+  local kind = event:getType()
+  if kind == eventTypes.leftMouseDown then
+    middleClickInProgress = event:getFlags().cmd == true
+  end
+
+  if not middleClickInProgress then
+    return false
+  end
+
+  local middleKind = eventTypes.otherMouseDragged
+  if kind == eventTypes.leftMouseDown then
+    middleKind = eventTypes.otherMouseDown
+  elseif kind == eventTypes.leftMouseUp then
+    middleKind = eventTypes.otherMouseUp
+    middleClickInProgress = false
+    freezePointer()
+  end
+
+  return true, { middleMouseEvent(middleKind, event) }
+end)
+
 hs.hotkey.bind({"cmd"}, "1", function()
   hs.application.launchOrFocus(G.termApp or "kitty")
 end)
@@ -344,6 +371,7 @@ w:start()
 
 scrollWatcher:start()
 button4Watcher:start()
+G.cmdClickWatcher:start()
 
 hs.urlevent.bind("chrome", function(_, params)
   chrome(false)
