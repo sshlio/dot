@@ -371,7 +371,7 @@ w:start()
 
 scrollWatcher:start()
 button4Watcher:start()
-G.cmdClickWatcher:start()
+-- G.cmdClickWatcher:start()
 
 hs.urlevent.bind("chrome", function(_, params)
   chrome(false)
