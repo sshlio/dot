@@ -32,8 +32,8 @@ vim.opt.hidden       = false -- Let autowrite save modified buffers when switchi
 
 vim.opt.packpath = vim.opt.runtimepath:get()
 vim.opt.grepprg = "rg --vimgrep --glob '!_billy' --glob '!CLAUDE.md'"
-vim.opt.complete = '.,w'
-vim.opt.completeopt = { 'menu', 'menuone', 'fuzzy' }
+vim.o.complete = { '.', 'w' }
+vim.o.completeopt = { 'menu', 'menuone', 'fuzzy' }
 vim.opt.shortmess = "asFqIAWTt"
 vim.opt.hlsearch = false
 
@@ -95,7 +95,7 @@ pcall(vim.keymap.del, "x", "<c-s>")
 -- It removes blinking in windows
 
 -- vim.opt.guicursor = ""
-vim.opt.guicursor = {
+vim.o.guicursor = {
   "i:ver25",
   "v-o:hor20",
   "t:block-blinkon0-TermCursor",
@@ -305,8 +305,8 @@ vim.o.iskeyword = '@,48-57,_,192-255'
 vim.opt.iskeyword:append("-")
 vim.opt.iskeyword:append("48-57")
 
-vim.o.complete    = '.,w,b,kspell'                  -- Use less sources
-vim.o.completeopt = 'menuone,noselect,fuzzy,nosort' -- Use custom behavior
+vim.o.complete    = { '.', 'w', 'b', 'kspell' }
+vim.o.completeopt = { 'menuone', 'noselect', 'fuzzy', 'nosort' }
 o.tabstop = 2 -- Number of spaces a tab represents
 
 o.shiftwidth = 2 -- Number of spaces for each indentation

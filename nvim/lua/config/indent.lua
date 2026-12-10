@@ -19,7 +19,7 @@ local patterns = {
   "%s*%<[^/][^%>]*[^/]%>$",   -- html tags, not</div>
 }
 
-function _G.Flat()
+local function flat_indent()
   local lnum = vim.v.lnum
   local mode = vim.fn.mode()
   local indent = vim.fn.indent(vim.v.lnum)
@@ -66,7 +66,7 @@ end
 
 vim.api.nvim_create_autocmd({ "BufEnter", "FileType" }, {
   callback = function(args)
-    vim.bo[args.buf].indentexpr = "v:lua.Flat()"
+    vim.bo[args.buf].indentexpr = flat_indent
   end,
   desc = "Force custom indentexpr",
 })
