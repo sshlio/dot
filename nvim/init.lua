@@ -1650,6 +1650,9 @@ vim.keymap.set({ "v", "n" }, "'", ";", { noremap = true, silent = true })
 
 vim.keymap.set('x', 'L', normalizedVisual('loho'), { expr = true })
 vim.keymap.set('x', 'H', normalizedVisual('holo'), { expr = true })
+
+vim.keymap.set('x', '\\', normalizedVisual('<esc>i\\<esc>gvo<esc>i\\<esc>'), { expr = true })
+
 vim.keymap.set("v", "x", normalizedVisual("<esc>lxgvo<esc>Xgvhoh"), { expr = true })
 vim.keymap.set("v", "X", normalizedVisual("<esc>xgvo<esc>xgvohh"), { expr = true })
 vim.keymap.set("x", "A", normalizedVisual("A", false), { expr = true, noremap = true })
