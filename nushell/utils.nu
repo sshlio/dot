@@ -1136,3 +1136,14 @@ def "ghost open" [$name] {
   }
 }
 
+def gg [] {
+  while true {
+    let window = (p-path-compl | get value | to text | fzf | str trim)
+
+    close-window
+    sleep 10ms
+
+    ghost open $window
+  }
+}
+

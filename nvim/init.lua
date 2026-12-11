@@ -786,6 +786,7 @@ map(
 )
 -- command marks
 addTermCommand('<c-p>', 'filesw')
+addTermCommand('<c-i>', 'gg')
 
 vim.keymap.set('n', 'gJ', function()
   vim.cmd("s/\\s*$//e")

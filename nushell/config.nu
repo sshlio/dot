@@ -208,18 +208,6 @@ def disown [...command: string] {
  sh -c '"$@" </dev/null >/dev/null 2>/dev/null & disown' $command.0 ...$command
 }
 
-def project [path: string@"p-path-compl"] {
-  cd $"~/p/($path)"
-
-  try {
-    loop {
-      nvim
-    }
-  }
-
-  exit
-}
-
 def pp [path?: string@"p-path-compl"] {
   let p = if ($path | is-empty) {
     p-path-compl | get value | to text | fzf | str trim
@@ -229,22 +217,6 @@ def pp [path?: string@"p-path-compl"] {
 
   in $"~/p/($p)" { nvim }
 }
-
-# def vide [name: string@"p-path-compl"] {
-#   in $"~/p/($name)" {
-#     let rv = (
-#       whatever {
-#         let pid = (open_safe .nvim/neovide.pid | into int)
-#
-#         ~/.config/bin/WindowServer $pid out+err> /dev/null
-#       }
-#     )
-#
-#     if $rv != 0 {
-#       bash ~/.config/bin/vide.sh
-#     }
-#   }
-# }
 
 def boostrap [] {
   project Dotfiles

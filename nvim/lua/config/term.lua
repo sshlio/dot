@@ -227,6 +227,13 @@ vim.api.nvim_create_autocmd('TermRequest', {
 vim.api.nvim_create_autocmd('TermRequest', {
  group = augroup,
  callback = function(ev)
+   if ev.data.sequence == '\027]7124;close' then
+     if ev.buf == vim.api.nvim_get_current_buf() then
+       vim.api.nvim_win_close(0, true)
+     end
+     return
+   end
+
    local val, n = string.gsub(ev.data.sequence, '\027]7124;', '')
 
    if n > 0 then
