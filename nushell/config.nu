@@ -141,7 +141,7 @@ $env.PROMPT_COMMAND = { ||
   let branch_color = if $branch_name in [development master main] { "dark_gray_dimmed" } else { "xterm_lightsteelblue" }
   let git = if $branch.exit_code == 0 { $" (ansi $branch_color)󰊢 ($branch_name)($dirty)(ansi reset)" } else { "" }
 
-  let awsEnv = ($env | get -o AWS_ENV)
+  let awsEnv = ($env | get -o CLOUD_ENV_NAME)
   let profile = ($env | get -o AWS_PROFILE | default $awsEnv)
   let showAws = (($profile| is-not-empty) and ($profile != "staging"))
 

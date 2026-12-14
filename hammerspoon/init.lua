@@ -261,6 +261,10 @@ hs.hotkey.bind({"shift"}, "§", function()
 end)
 
 Layer:bind({"cmd"}, "3", function()
+  if G.cmd3App then
+    hs.application.launchOrFocus(G.cmd3App)
+    return
+  end
   if not hs.application.launchOrFocus("Slack") then
     hs.application.launchOrFocus("Messages")
   end
