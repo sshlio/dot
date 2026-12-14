@@ -870,6 +870,14 @@ vim.keymap.set('c', '<Esc>', '<CR>', { noremap = true })
 vim.keymap.set('c', '<c-;>', '<CR>', { noremap = true })
 
 -- Extend built in gx
+vim.keymap.set('x', 'gx', function()
+  local selection = vim.fn.getregion(vim.fn.getpos('v'), vim.fn.getpos('.'), {
+    type = vim.fn.mode(),
+    exclusive = vim.o.selection == 'exclusive',
+  })
+  vim.ui.open(table.concat(selection, '\n'))
+end)
+
 vim.keymap.set('n', 'gx', function()
   local content = vim.api.nvim_get_current_line()
 
@@ -883,7 +891,10 @@ vim.keymap.set('n', 'gx', function()
 
   -- If failed just simple one
   if md == nil then
-    md = string.match(content, "(http.+)")
+    local url = content:match("https?://[^%s)%],]+")
+    if url then
+      md = url:gsub("%.+$", "")
+    end
   end
 
   if md then
