@@ -48,11 +48,6 @@ local function flat_indent()
       end
     end
 
-
-
-
-    print("prevnonblank", lnum, base, lastline, baseindent)
-
     vim.schedule(function()
       baseindent = nil
     end)

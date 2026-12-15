@@ -718,26 +718,31 @@ function _G.mark(name)
     return
   end
 
-  for _, m in pairs(mark) do
-    if m.mark == ('\'' .. name) then
-      vim.cmd.edit(m.file)
+  local openbuf = function(file, name)
+    local bufnr = vim.fn.bufnr(file)
 
-      print("normal mark", name)
+
+    if bufnr == -1 then
+      vim.cmd.edit(file)
 
       if vim.tbl_contains({ "G", "X", "N" }, name) then
-        vim.cmd.normal("G")
+        vim.cmd.normal("Gzz")
       end
+    else
+      vim.api.nvim_set_current_buf(bufnr)
+    end
+  end
+
+  for _, m in pairs(mark) do
+    if m.mark == ('\'' .. name) then
+      openbuf(m.file, name)
 
       return
     end
   end
 
   if defaultMarks[name] then
-    vim.cmd.edit(defaultMarks[name])
-
-    if vim.tbl_contains({ "G", "X", "N" }, name) then
-      vim.cmd.normal("Gzz")
-    end
+    openbuf(defaultMarks[name], name)
   end
 end
 
