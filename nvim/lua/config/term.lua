@@ -64,7 +64,6 @@ vim.keymap.set('t', ']n', function()
   end
 end, { noremap = true })
 
--- vim.keymap.set('t', '<c-u>', '<C-\\><C-n><c-u>zz')
 vim.keymap.set('t', '<c-k>', '<up>')
 vim.keymap.set('t', '<D-c>', '<c-c>')
 vim.keymap.set('t', ']]', ']')
@@ -721,7 +720,9 @@ local function markPaused()
 end
 
 _G.bindExecuteCommand = function(buffer)
-  vim.keymap.set('n', '<cr>', _G.executeCommandUnderTheCursor, { desc = 'Execute line in shell and paste output below', buffer = buffer })
+  local cr_opts = { desc = 'Execute line in shell and paste output below', buffer = buffer }
+  vim.keymap.set('n', '<cr>', _G.executeCommandUnderTheCursor, cr_opts)
+  vim.keymap.set('i', '<cr>', '<Esc><Cmd>lua executeCommandUnderTheCursor()<CR>', cr_opts)
   vim.keymap.set('n', 's<cr>', stopAndExecute, { desc = 'Execute line in shell and paste output below', buffer = buffer })
   vim.keymap.set('n', 'q<cr>', function() stopAndExecute({ silent = true }) end, { desc = 'Execute line in shell and paste output below', buffer = buffer })
   vim.keymap.set('n', 'qn', function() enqueue() end, { desc = 'Execute line in shell and paste output below', buffer = buffer })

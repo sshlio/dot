@@ -548,7 +548,7 @@ vim.keymap.set('n', 'O', function()
   if multicursor_count() > 1 then
     return '"zyy"zP"_dil$'
   end
-  return '"zyy"zP0D$'
+  return '"zyy"zP0Dj^'
 end, { expr = true })
 
 -- vim.keymap.set({ 'x' }, 'p', '"0p=\']')
@@ -659,17 +659,20 @@ function _G.mark(name)
     if not src then
       if defaultMarks[name] then
         vim.cmd.edit(defaultMarks[name])
+
+
+        if vim.tbl_contains({ "G", "X", "N" }, name) then
+          vim.cmd.normal("Gzz")
+        end
       end
       return
-    end
-
-    if src then
+    else
       local buf = vim.fn.bufnr(src, false)
 
       if buf ~= -1 then
         vim.api.nvim_set_current_buf(buf)
       else
-        vim.cmd("edit " .. src)
+        vim.cmd.edit(src)
       end
 
       return
@@ -718,12 +721,23 @@ function _G.mark(name)
   for _, m in pairs(mark) do
     if m.mark == ('\'' .. name) then
       vim.cmd.edit(m.file)
+
+      print("normal mark", name)
+
+      if vim.tbl_contains({ "G", "X", "N" }, name) then
+        vim.cmd.normal("G")
+      end
+
       return
     end
   end
 
   if defaultMarks[name] then
     vim.cmd.edit(defaultMarks[name])
+
+    if vim.tbl_contains({ "G", "X", "N" }, name) then
+      vim.cmd.normal("Gzz")
+    end
   end
 end
 
@@ -1198,7 +1212,7 @@ u.ft({ "markdown" }, function(buffer)
   vim.keymap.set("x", "*", "c*<C-r>\"*<Esc>gvlolo", { noremap = true, silent = true, buffer = buffer })
   vim.keymap.set('i', ';t', "- [ ] ", { buffer = buffer })
   vim.keymap.set('i', ';ad', function() return os.date("[%Y-%m-%d]") end, { buffer = buffer, expr = true })
-  vim.keymap.set('i', ';d', '-----------', { buffer = buffer })
+  vim.keymap.set('i', ';d', '-----------<esc>0', { buffer = buffer })
   vim.keymap.set('i', ';l', "[](<c-r>+)<esc>^a", { buffer = buffer })
   vim.keymap.set('i', ';h1', "# ", { buffer = buffer })
   vim.keymap.set('i', ';h2', "## ", { buffer = buffer })
@@ -1244,7 +1258,7 @@ u.ft({ "nu", "bash", "sh" }, function(buffer)
   vim.keymap.set('i', ';al', 'clip | align | clip', { buffer = buffer })
   vim.keymap.set('i', ';i', '()<left>', { buffer = buffer })
   -- vim.keymap.set('i', ';d', 'def --wrapped foo [...args] {}<esc>3Bvt ', { buffer = buffer })
-  vim.keymap.set('i', ';d', '-- - - ---- ---- --- - - --<cr>', { buffer = buffer })
+  vim.keymap.set('i', ';d', '-- - - ---- ---- --- - - --<esc>0', { buffer = buffer })
   vim.keymap.set('i', ';ad', 's; diff', { buffer = buffer })
   vim.keymap.set('i', ';m', 'def foo [] {}<esc>3bvt ', { buffer = buffer })
   vim.keymap.set('i', ';n', '$in', { buffer = buffer })
