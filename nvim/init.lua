@@ -28,7 +28,7 @@ vim.keymap.set('n', 'gg', 'gg', { desc = "Go to beggining of file" })
 vim.opt.autoread     = true
 vim.opt.autowrite    = true
 vim.opt.autowriteall = true
-vim.opt.hidden       = false -- Let autowrite save modified buffers when switching away.
+vim.opt.hidden       = true -- Keep enabled so closing a terminal split leaves its process running.
 
 vim.opt.packpath = vim.opt.runtimepath:get()
 vim.opt.grepprg = "rg --vimgrep --glob '!_billy' --glob '!CLAUDE.md'"
