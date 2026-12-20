@@ -36,6 +36,7 @@ vim.o.complete = { '.', 'w' }
 vim.o.completeopt = { 'menu', 'menuone', 'fuzzy' }
 vim.opt.shortmess = "asFqIAWTt"
 vim.opt.hlsearch = false
+vim.opt.wrapscan = false
 
 if vim.fn.has('nvim-0.13') == 1 then
   vim.opt.shortmess:append('u')
@@ -739,7 +740,7 @@ function _G.mark(name)
 
       return
     end
-  end
+end
 
   if defaultMarks[name] then
     openbuf(defaultMarks[name], name)
@@ -765,12 +766,9 @@ local function move_term(name)
   termMarksBufs[name] = buf
 end
 
-for _, key in ipairs(vim.split("1234567890qwertyuiopasdfghjklzxcvbnm", "")) do
-  -- vim.keymap.set({ 'n' }, 'q' .. key, function() print("q"..key.." mapping is free to be used!") end, { desc = "<nop>" })
-  -- vim.keymap.set({ 'n', 'v', 's' }, 's' .. key, function() print("s"..key.." mapping is free to be used!") end, { desc = "<nop>" })
+for _, key in ipairs(vim.split("1234567890qwertyuiopasdfghlzxcvbnm", "")) do
 
   vim.keymap.set('n', 'm' .. key, 'm' .. string.upper(key), { desc = "<nop>" })
-
 
   vim.keymap.set({'n'}, ';' .. key, function() mark(string.upper(key)) end, { desc = "<nop>" })
 
@@ -786,7 +784,7 @@ for _, key in ipairs(vim.split("1234567890qwertyuiopasdfghjklzxcvbnm", "")) do
 end
 
 vim.keymap.set('n', ';j', '\'j')
-vim.keymap.set('n', 'mj', 'mj')
+vim.keymap.set('n', ';k', '\'k')
 
 map(
   vim.split("1234567890", ""),
@@ -1247,7 +1245,7 @@ end)
 
 
 vim.keymap.set('n', '<c-g>', '<cmd>m $<cr>OG', { remap = true })
-vim.keymap.set('x', '<d-g>', ":'<,'>m $<cr>")
+vim.keymap.set('x', '<c-g>', ":m $<CR>'[O<Esc>Gzz")
 
 -- xnushell
 u.ft({ "nu", "bash", "sh" }, function(buffer)
@@ -2177,7 +2175,18 @@ vim.keymap.set('n', '<D-K>', function()
   return 'Q2q=k'
 end, { expr = true, desc = "Add cursor and move up" })
 
-vim.keymap.set('n', '<c-n>', '2q=Qn1q=')
+vim.keymap.set('n', '<c-n>', function()
+  if vim.o.wrapscan == false then
+    local count = vim.fn.searchcount({ recompute = 1, maxcount = 0 })
+    local is_last = count.exact_match == 1 and count.current == count.total
+
+    if is_last then
+      return ""
+    end
+  end
+
+  return '2q=Qn1q=2Q'
+end, { expr = true })
 
 local function search_literal(text)
   local pattern = [[\V]] .. vim.fn.escape(text, [[\]]):gsub('\n', [[\n]])

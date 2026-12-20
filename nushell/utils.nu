@@ -885,7 +885,6 @@ def ilike [col, reg] {
   $in | where ($it | get $col) =~ $"\(?i)($reg)"
 }
 
-# Claude Code entrypoint
 def --wrapped cl [--print(-p), --auto(-a), --sonnet(-s), ...args] {
   mut clArgs = []
 
@@ -1146,4 +1145,5 @@ def gg [] {
     ghost open $window
   }
 }
+
 
