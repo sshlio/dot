@@ -4,6 +4,8 @@
 source ~/.config/nushell/boot.nu
 source ~/.config/nushell/git.nu
 
+def nl [] { "\n" }
+
 def --wrapped open [...args] {
   ^open ...$args
 }
@@ -885,27 +887,8 @@ def ilike [col, reg] {
   $in | where ($it | get $col) =~ $"\(?i)($reg)"
 }
 
-def --wrapped cl [--print(-p), --auto(-a), --sonnet(-s), ...args] {
-  mut clArgs = []
-
-  $env.CLAUDE_CODE_HIDE_ACCOUNT_INFO = "1"
-  $env.IS_DEMO = "1"
-
-  if $print {
-    $clArgs = ($clArgs | append "-p")
-  }
-
-  if $auto {
-    $clArgs = ($clArgs | append "--enable-auto-mode")
-  }
-
-  # Append the prompt itself
-  $clArgs = ($clArgs | append ($args | str join " "))
-
-  let model = if $sonnet { "claude-sonnet-4-6" } else { "claude-opus-4-6" }
-
-  # print $clArgs
-  $in | claude ...$clArgs
+def --wrapped cl [...args] {
+  ^$env.CLANKER ($args | str join " ")
 }
 
 def pbar [

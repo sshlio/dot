@@ -29,6 +29,7 @@ vim.opt.autoread     = true
 vim.opt.autowrite    = true
 vim.opt.autowriteall = true
 vim.opt.hidden       = true -- Keep enabled so closing a terminal split leaves its process running.
+vim.opt.relativenumber = true
 
 vim.opt.packpath = vim.opt.runtimepath:get()
 vim.opt.grepprg = "rg --vimgrep --glob '!_billy' --glob '!CLAUDE.md'"
@@ -93,8 +94,9 @@ end
 pcall(vim.keymap.del, "x", "<c-s>")
 pcall(vim.keymap.del, "s", "<c-s>")
 pcall(vim.keymap.del, "x", "<c-s>")
--- It removes blinking in windows
+vim.keymap.set('n', 'q:', ':')
 
+-- It removes blinking in windows
 -- vim.opt.guicursor = ""
 vim.o.guicursor = {
   "i:ver25",
@@ -279,9 +281,6 @@ o.fileformats = 'unix'
 o.ignorecase = true
 o.smartcase = true
 
-if not vim.wo.diff then
-  -- o.relativenumber = true
-end
 o.number = true
 o.swapfile = false
 o.laststatus = 2
@@ -366,11 +365,6 @@ vim.keymap.set("x", "<c-a>", "<c-a>gv", { noremap = true, silent = true })
 vim.keymap.set({'n', 't'}, '<c-w>', function()
   if #vim.api.nvim_tabpage_list_wins(0) == 1 then
     return
-  end
-
-  if vim.wo.diff then
-    vim.cmd.wincmd('h')
-    vim.cmd.wincmd('h')
   end
 
   vim.cmd.wincmd('q')
@@ -1248,8 +1242,10 @@ vim.keymap.set('n', '<c-g>', '<cmd>m $<cr>OG', { remap = true })
 vim.keymap.set('x', '<c-g>', ":m $<CR>'[O<Esc>Gzz")
 
 -- xnushell
+-- xsh
 u.ft({ "nu", "bash", "sh" }, function(buffer)
   vim.keymap.set('i', '`', '$""<left>', { buffer = buffer })
+  vim.keymap.set('i', ";'", '"``"<esc>hi', { buffer = buffer })
   vim.keymap.set('i', ';r', "return ", { buffer = buffer })
   vim.keymap.set('i', ';s', "| complete | get stdout", { buffer = buffer })
   vim.keymap.set('i', ';v', "let <c-r>. = <c-r>\"", { buffer = buffer })
@@ -1260,17 +1256,18 @@ u.ft({ "nu", "bash", "sh" }, function(buffer)
   vim.keymap.set('i', ';ai', 'if true {}<esc>bbviw', { buffer = buffer })
   vim.keymap.set('i', ';al', 'clip | align | clip', { buffer = buffer })
   vim.keymap.set('i', ';i', '()<left>', { buffer = buffer })
-  -- vim.keymap.set('i', ';d', 'def --wrapped foo [...args] {}<esc>3Bvt ', { buffer = buffer })
   vim.keymap.set('i', ';d', '-- - - ---- ---- --- - - --<esc>0', { buffer = buffer })
   vim.keymap.set('i', ';ad', 's; diff', { buffer = buffer })
   vim.keymap.set('i', ';m', 'def foo [] {}<esc>3bvt ', { buffer = buffer })
   vim.keymap.set('i', ';n', '$in', { buffer = buffer })
   vim.keymap.set('i', ';`', '``<left>', { buffer = buffer })
-  -- vim.keymap.set('i', ';c', _G.billy.harness .. ' "<esc>i', { buffer = buffer })
-  vim.keymap.set('i', ';c', _G.billy.harness .. ' ""<esc>i', { buffer = buffer })
+  vim.keymap.set('i', ';c', 'cl ', { buffer = buffer })
 
-  _G.bindExecuteCommand(buffer)
+  local filename = vim.fn.expand("%:.")
 
+  if filename == "_billy/console.nu" or filename == "_billy/commands.nu" then
+    _G.bindExecuteCommand(buffer)
+  end
 end)
 
 vim.keymap.set('c', ';.', "..*")
@@ -1551,17 +1548,6 @@ vim.api.nvim_create_autocmd({"WinEnter", "BufWinEnter"}, {
 
 vim.api.nvim_create_autocmd({"WinEnter", "BufEnter"}, {
   callback = function() vim.wo.cursorline = true end
-})
-
-vim.api.nvim_create_autocmd("BufEnter", {
-  group = augroup,
-  callback = function()
-    if vim.wo.diff then
-      vim.wo.relativenumber = false
-    else
-      vim.wo.relativenumber = true
-    end
-  end,
 })
 
 vim.api.nvim_create_autocmd("WinLeave", {

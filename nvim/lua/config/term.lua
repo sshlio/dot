@@ -167,7 +167,7 @@ vim.api.nvim_create_autocmd({"TermOpen"}, {
     vim.keymap.set('n', 'p', '"0p', { buffer = true })
 
     -- Force Normal insert
-    vim.keymap.set('n', 'i', 'i', { buffer = true })
+    vim.keymap.set('n', 'i', '0i', { buffer = true })
     vim.keymap.set('n', '<cr>', 'i<cr>', { buffer = true })
 
     vim.keymap.set('n', '<c-r>', 'i<cr>-------<cr>', { buffer = true })
@@ -275,6 +275,7 @@ _G.__term_envs = {
    __NVIM_VER = "1",
    PAGER = "cat",
    EDITOR = "nvim",
+   CLANKER = "codex",
 }
 
 local lastExtmark = nil
