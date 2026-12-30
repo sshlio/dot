@@ -53,7 +53,7 @@ local function flat_indent()
     end)
   end
 
-  print("idnent", lnum, indent + baseindent, indent, baseindent, vim.fn.mode())
+  -- print("idnent", lnum, indent + baseindent, indent, baseindent, vim.fn.mode())
 
   return indent + baseindent
 end

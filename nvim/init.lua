@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: MIT
 -- Copyright (c) 2026 Sławomir Laskowski
 
+
 vim.api.nvim_create_augroup('_billy_file', { clear = true })
 
 _G.billy = {
@@ -1600,7 +1601,7 @@ once("windows_cd", function()
   if is_windows then
     print(vim.fn.getcwd())
 
-    vim.api.nvim_set_current_dir("C:\\Users\\lasek\\p\\Dotfiles")
+    vim.api.nvim_set_current_dir(dotfiles)
   end
 end)
 
