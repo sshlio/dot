@@ -1112,7 +1112,7 @@ def "ghost open" [$name] {
       tell application "Ghostty"
         new window
         set term to focused terminal of selected tab of front window
-        input text "cd ~/p/($name); nvim\n" to term
+        input text "cd ~/p/($name) && nvim\n" to term
       end tell'
     )
   }

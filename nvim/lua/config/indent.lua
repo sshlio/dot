@@ -39,7 +39,7 @@ local function flat_indent()
     local linecontent = vim.fn.getline(base)
 
     lastline = vim.fn.indent(base)
-    baseindent = lastline - indent
+    baseindent = math.max(0, lastline - indent)
 
     for _, pat in ipairs(patterns) do
       if linecontent:match(pat) then
@@ -53,7 +53,7 @@ local function flat_indent()
     end)
   end
 
-  -- print("idnent", lnum, indent + baseindent, indent, baseindent, vim.fn.mode())
+  print("idnent", lnum, indent + baseindent, indent, baseindent, vim.fn.mode())
 
   return indent + baseindent
 end

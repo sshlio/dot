@@ -24,6 +24,8 @@ vim.keymap.set('n', 'g%', '<nop>', { desc = "<nop>" })
 vim.keymap.set('n', 's', '<nop>')
 
 vim.keymap.set('n', 'gg', 'gg', { desc = "Go to beggining of file" })
+vim.keymap.set('n', 'gu', 'gu', { desc = "Change casing to lowercase" })
+vim.keymap.set('n', 'gU', 'gU', { desc = "Change casing to uppercase" })
 
 vim.opt.autoread     = true
 vim.opt.autowrite    = true
@@ -37,7 +39,7 @@ vim.o.complete = { '.', 'w' }
 vim.o.completeopt = { 'menu', 'menuone', 'fuzzy' }
 vim.opt.shortmess = "asFqIAWTt"
 vim.opt.hlsearch = false
-vim.opt.wrapscan = false
+vim.opt.wrapscan = true
 
 if vim.fn.has('nvim-0.13') == 1 then
   vim.opt.shortmess:append('u')
@@ -346,7 +348,7 @@ vim.keymap.set('n', ':', function()
   vim.fn.setreg('f', relpath)
   vim.fn.setreg('d', reldir)
 
-  return 'q:A'
+  return '<Esc>q:A'
 end, { expr = true })
 
 vim.keymap.set('n', 'sq', 'qa!', { desc = "Quit vim" })
@@ -524,27 +526,20 @@ vim.keymap.set('n', 'P', function()
 end, { expr = true })
 
 
-local function multicursor_count()
-  local ns = vim.api.nvim_create_namespace("nvim.multicursor")
-  local cursors = vim.api.nvim_buf_get_extmarks(0, ns, 0, -1, {})
-
-  -- +1 for the primary cursor
-  return #cursors + 1
-end
-
 vim.keymap.set('n', 'o', function()
-  if multicursor_count() > 1 then
-    return '"zyy"zp"_dil$'
-  end
-  return '"zyy"zp0D$'
-end, { expr = true })
+  local row = vim.api.nvim_win_get_cursor(0)[1]
+  vim.api.nvim_buf_set_lines(0, row, row, true, { '' })
+  vim.api.nvim_win_set_cursor(0, { row + 1, 0 })
+end)
 
 vim.keymap.set('n', 'O', function()
-  if multicursor_count() > 1 then
-    return '"zyy"zP"_dil$'
-  end
-  return '"zyy"zP0Dj^'
-end, { expr = true })
+  local row, col = unpack(vim.api.nvim_win_get_cursor(0))
+  vim.api.nvim_buf_set_lines(0, row - 1, row - 1, true, { '' })
+  vim.api.nvim_win_set_cursor(0, { row + 1, col })
+end)
+
+vim.keymap.set("i", "<c-bs>", "<right><bs><bs>")
+vim.keymap.set('n', 'sr', ':registers<cr>')
 
 -- vim.keymap.set({ 'x' }, 'p', '"0p=\']')
 vim.keymap.set({ 'x' }, 'p', function()
@@ -809,7 +804,22 @@ vim.keymap.set('n', 'gJ', function()
 end, { desc = "Join lines and collapse the spaces" })
 
 vim.keymap.set('n', '<up>', cmd('m .-2'))
-vim.keymap.set('n', '<down>', cmd('m .1'))
+
+local function multicursor_count()
+  local ns = vim.api.nvim_create_namespace("nvim.multicursor")
+  local cursors = vim.api.nvim_buf_get_extmarks(0, ns, 0, -1, {})
+
+  -- +1 for the primary cursor
+  return #cursors + 1
+end
+
+vim.keymap.set('n', '<down>', function()
+  if multicursor_count() > 1 then
+
+    return "2q=j1q="
+  end
+  return cmd('m .1')
+end, { expr = true })
 
 --- word1 word2 word3
 --- word1, word2, word3
@@ -946,8 +956,6 @@ end)
 vim.keymap.set('n', 's=', '=gv')
 vim.keymap.set({'i'}, '<C-v>', "<c-r><c-p>0")
 -- vim.keymap.set("i", "<C-v>", [[<C-r>=getreg('0')<CR>]])
-
-vim.keymap.set({'i', 'c'}, '<C-c>', "<c-r>\"")
 
 -- vim.keymap.set('i', '<C-Return>', "<cr><esc>ko")
 -- vim.keymap.set('i', '<S-Backspace>', "<esc>kgJgJi")
@@ -1176,6 +1184,7 @@ u.ft({ "javascript", "typescript", "javascriptreact", "typescriptreact" }, funct
   vim.keymap.set('i', ';jf', "// @FIXME ", { buffer = buffer })
   vim.keymap.set('i', ';jt', "// @TODO ", { buffer = buffer })
   vim.keymap.set('i', ';s', "const [state, setState] = useState(true);", { buffer = buffer })
+  vim.keymap.set('i', ';d', "// / / / / / / / / /", { buffer = buffer })
 
 
   vim.keymap.set('n', 'g.', 'vii<esc>0w.', { remap = true, buffer = buffer })
@@ -1311,6 +1320,7 @@ vim.api.nvim_create_autocmd("TextYankPost", {
     end)
   end,
 })
+
 
 vim.api.nvim_create_autocmd({'FocusGained', 'VimEnter'}, {
   group = augroup,
@@ -1730,7 +1740,7 @@ local function find_quote_motion(include_quotes)
 
   -- Return the appropriate text object
   if include_quotes then
-    return string.format("a%s", quote_char)
+    return string.format("2i%s", quote_char)
   else
     return string.format("i%s", quote_char)
   end
@@ -2147,11 +2157,19 @@ print('')
 vim.keymap.set('n', 'q=', 'q=')
 
 vim.keymap.set('n', 'q0', clear_multicursors)
+
 vim.keymap.set('n', { '<D-J>', '<c-s-j>' }, function()
   vim.schedule(function()
     vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes('1q=', true, false, true), 'n', false)
   end)
   return 'Q2q=j'
+end, { expr = true, desc = "Add cursor and move down" })
+
+vim.keymap.set('n', { '<D-J>', '<c-s-k>' }, function()
+  vim.schedule(function()
+    vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes('1q=', true, false, true), 'n', false)
+  end)
+  return 'Q2q=k'
 end, { expr = true, desc = "Add cursor and move down" })
 
 vim.keymap.set('n', '<D-K>', function()
@@ -2162,17 +2180,19 @@ vim.keymap.set('n', '<D-K>', function()
 end, { expr = true, desc = "Add cursor and move up" })
 
 vim.keymap.set('n', '<c-n>', function()
-  if vim.o.wrapscan == false then
-    local count = vim.fn.searchcount({ recompute = 1, maxcount = 0 })
-    local is_last = count.exact_match == 1 and count.current == count.total
+  -- if vim.o.wrapscan == false then
+  --   local count = vim.fn.searchcount({ recompute = 1, maxcount = 0 })
+  --   local is_last = count.exact_match == 1 and count.current == count.total
+  --
+  --   if is_last then
+  --     return ""
+  --   end
+  -- end
 
-    if is_last then
-      return ""
-    end
-  end
-
-  return '2q=Qn1q=2Q'
+  return '2q=Qn2Q1q='
 end, { expr = true })
+
+vim.keymap.set('n', 'n', '2q=n1q=')
 
 local function search_literal(text)
   local pattern = [[\V]] .. vim.fn.escape(text, [[\]]):gsub('\n', [[\n]])
@@ -2182,7 +2202,7 @@ local function search_literal(text)
   vim.v.hlsearch = 1
 end
 
-vim.keymap.set('n', '*', function()
+vim.keymap.set('n', 'Q', function()
   local word = vim.fn.expand('<cword>')
   if word == '' then return end
 
@@ -2230,7 +2250,6 @@ end
 
 vim.keymap.set('x', '*', searchSelection, { desc = 'Search selection and collapse to its beginning' })
 
-vim.keymap.set('n', 'Q', '*<c-n>', { remap = true })
 
 vim.keymap.set('n', 'qe', '<c-L><esc>1QnQ1q=')
 
@@ -2255,10 +2274,27 @@ vim.keymap.set({ 'x' }, '<f13>Q', 'Q')
 vim.keymap.set({ 'n', 'x' }, 'J', '8j')
 vim.keymap.set({ 'n', 'x' }, 'K', '8k')
 
+vim.keymap.set({'i', 'c'}, '<C-c>', '<c-r>"')
+
 vim.keymap.set('n', 'sj', function()
   local text = vim.fn.getreg('"')
   vim.fn.setreg('0', text)
 end)
+
+-- vim.api.nvim_create_autocmd("TextYankPost", {
+--  group = augroup,
+--  callback = function()
+--    local yank = fn.getreg('"')
+--    local zero = fn.getreg('0')
+--
+--    if yank ~= zero then
+--      print("Deleted?", yank)
+--      fn.setreg("c", yank)
+--    else
+--      print("yanked")
+--    end
+--  end,
+-- })
 
 
 vim.keymap.set('n', '-', 'f-')
@@ -2307,3 +2343,4 @@ vim.keymap.set('n', 'sv', function()
     align_once = false
   end)
 end)
+
