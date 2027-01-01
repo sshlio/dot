@@ -173,6 +173,10 @@ vim.api.nvim_create_autocmd({"TermOpen"}, {
     vim.keymap.set('n', '<c-r>', 'i<cr>-------<cr>', { buffer = true })
     vim.keymap.set('t', '<c-r>', '<cr>-------<cr>', { buffer = true })
 
+    vim.keymap.set('t', '<c-c>', function() 
+      vim.fn.chansend(vim.b.terminal_job_id, "clear\r")
+    end, { buffer = true })
+
     rebindNormalToTerm('d')
     rebindNormalToTerm('u')
 

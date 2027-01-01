@@ -504,29 +504,6 @@ end, { desc = 'Yank absolute file path' })
 
 local backupRegister = "undf"
 
-vim.keymap.set('n', 'p', function()
-  local lazyredraw = vim.o.lazyredraw
-  vim.o.lazyredraw = true
-
-  vim.schedule(function()
-    vim.o.lazyredraw = lazyredraw
-  end)
-
-  return '"zyy"zpV"0p=\']^'
-end, { expr = true })
-
-vim.keymap.set('n', 'P', function()
-  local lazyredraw = vim.o.lazyredraw
-  vim.o.lazyredraw = true
-
-  vim.schedule(function()
-    vim.o.lazyredraw = lazyredraw
-  end)
-
-  return '"zyy"zpkV"0p=\']^'
-end, { expr = true })
-
-
 vim.keymap.set('n', 'o', function()
   local row = vim.api.nvim_win_get_cursor(0)[1]
   vim.api.nvim_buf_set_lines(0, row, row, true, { '' })
